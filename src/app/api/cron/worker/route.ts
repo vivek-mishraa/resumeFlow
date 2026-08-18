@@ -141,13 +141,36 @@ export async function GET(req: Request) {
         const messages = thread.data.messages
 
         if (messages && messages.length > 1) {
-          const hasReply = messages.some(msg => {
-            const headers = msg.payload?.headers
-            const fromHeader = headers?.find(h => h.name?.toLowerCase() === 'from')
-            return fromHeader && !fromHeader.value?.includes(app.user.email!)
-          })
+          let isBounced = false;
+          let isReplied = false;
 
-          if (hasReply) {
+          for (const msg of messages) {
+            const headers = msg.payload?.headers
+            const fromHeader = headers?.find(h => h.name?.toLowerCase() === 'from')?.value || ''
+            
+            // Ignore our own emails
+            if (fromHeader.includes(app.user.email!)) continue;
+
+            // Check if it's a bounce/mailer-daemon
+            if (fromHeader.toLowerCase().includes('mailer-daemon') || fromHeader.toLowerCase().includes('postmaster')) {
+              isBounced = true;
+              break;
+            } else if (fromHeader) {
+              isReplied = true;
+              break;
+            }
+          }
+
+          if (isBounced) {
+            console.log(`[CRON] 🚫 Bounce detected for application ${app.id}!`)
+            await prisma.application.update({
+              where: { id: app.id },
+              data: { status: 'Bounced', nextFollowUpAt: null }
+            })
+            await prisma.emailEvent.create({
+              data: { applicationId: app.id, status: 'BOUNCED' }
+            })
+          } else if (isReplied) {
             console.log(`[CRON] 🔔 Reply detected for application ${app.id}!`)
             await prisma.application.update({
               where: { id: app.id },
