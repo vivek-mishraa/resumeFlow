@@ -130,7 +130,7 @@ export async function POST(req: Request) {
       data: {
         applicationId: application.id,
         status: newStatus === 'Sent' ? 'SENT' : 'FAILED',
-        error: errorMessage,
+        metadata: errorMessage,
         messageId: sendResult?.id || null
       }
     })
