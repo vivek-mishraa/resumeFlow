@@ -4,7 +4,7 @@ import { redirect } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Mail } from "lucide-react"
-import Link from "next/link"
+import { SignInButton } from "@/components/SignInButton"
 
 export default async function Home() {
   const session = await getServerSession(authOptions)
@@ -28,11 +28,7 @@ export default async function Home() {
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col space-y-4">
-          <Link href="/api/auth/signin">
-            <Button className="w-full" size="lg">
-              Sign in with Google
-            </Button>
-          </Link>
+          <SignInButton />
           <p className="text-xs text-center text-muted-foreground mt-4">
             You must use a Google account to enable Gmail integration for sending applications.
           </p>

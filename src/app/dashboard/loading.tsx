@@ -11,7 +11,6 @@ export default function Loading() {
       </div>
       <div className="space-y-2 text-center">
         <h2 className="text-xl font-semibold text-foreground animate-pulse">Loading...</h2>
-        <p className="text-sm text-muted-foreground">Fetching your dashboard data</p>
       </div>
     </div>
   )
