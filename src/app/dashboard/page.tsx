@@ -14,7 +14,7 @@ export default async function DashboardPage() {
   const userId = session.user.id
 
   const totalApplications = await prisma.application.count({ where: { userId } })
-  const sentApplications = await prisma.application.count({ where: { userId, status: "Sent" } })
+  const sentApplications = await prisma.application.count({ where: { userId, sentDate: { not: null } } })
   const failedApplications = await prisma.application.count({ where: { userId, status: "Failed" } })
   const pendingApplications = await prisma.application.count({ where: { userId, status: "Pending" } })
   const repliedApplications = await prisma.application.count({ where: { userId, status: "Replied" } })

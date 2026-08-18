@@ -16,7 +16,7 @@ export default async function MetricsPage({ params }: { params: { status: string
   const applications = await prisma.application.findMany({
     where: { 
       userId: session.user.id,
-      status: status
+      ...(status === 'Sent' ? { sentDate: { not: null } } : { status: status })
     },
     orderBy: { createdAt: 'desc' }
   })
@@ -34,7 +34,9 @@ export default async function MetricsPage({ params }: { params: { status: string
         <div>
           <h1 className="text-3xl font-bold tracking-tight">{status} Applications</h1>
           <p className="text-muted-foreground mt-1">
-            Found {applications.length} applications with status {status}.
+            {status === 'Sent' 
+              ? `Found ${applications.length} applications that have been sent.`
+              : `Found ${applications.length} applications with status ${status}.`}
           </p>
         </div>
       </div>
