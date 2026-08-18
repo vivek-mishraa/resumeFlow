@@ -23,6 +23,11 @@ export async function POST(req: Request) {
 
     if (!template) return new NextResponse("Email template not configured", { status: 400 })
 
+    // Get Settings for Resume
+    const settings = await prisma.settings.findUnique({
+      where: { userId: session.user.id }
+    })
+
     // Get Account
     const account = await prisma.account.findFirst({
       where: { userId: session.user.id, provider: "google" }
@@ -62,8 +67,14 @@ export async function POST(req: Request) {
       text: body,
     }
 
-    // Attachments removed since Quick Send uses Template now
-    // If you need attachments, they must be uploaded via UI or pre-configured
+    if (settings?.resumeData) {
+      mailOptions.attachments = [
+        {
+          filename: settings.resumeName || "Resume.pdf",
+          content: settings.resumeData
+        }
+      ]
+    }
 
     let sendResult
     let errorMessage = null

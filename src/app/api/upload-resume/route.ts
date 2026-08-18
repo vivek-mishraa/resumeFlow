@@ -17,28 +17,19 @@ export async function POST(req: Request) {
     const bytes = await file.arrayBuffer()
     const buffer = Buffer.from(bytes)
 
-    const uploadsDir = path.join(process.cwd(), "uploads")
-    try {
-      await mkdir(uploadsDir, { recursive: true })
-    } catch (e) {}
-
-    const fileExtension = path.extname(file.name) || '.pdf'
-    const uniqueFilename = `resume-${session.user.id}${fileExtension}`
-    const filepath = path.join(uploadsDir, uniqueFilename)
-    
-    await writeFile(filepath, buffer)
-
-    // Save to settings
+    // Save to settings directly in DB to support Serverless deployment
     await prisma.settings.upsert({
       where: { userId: session.user.id },
       create: {
         userId: session.user.id,
-        resumePath: filepath,
-        resumeName: file.name
+        resumeName: file.name,
+        resumeData: buffer,
+        resumePath: null // Deprecated
       },
       update: {
-        resumePath: filepath,
-        resumeName: file.name
+        resumeName: file.name,
+        resumeData: buffer,
+        resumePath: null // Deprecated
       }
     })
 

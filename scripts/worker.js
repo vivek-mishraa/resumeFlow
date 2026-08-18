@@ -46,11 +46,11 @@ async function runWorker() {
             text: body,
           };
 
-          if (settings.resumePath && fs.existsSync(settings.resumePath)) {
+          if (settings.resumeData) {
             mailOptions.attachments = [
               {
                 filename: settings.resumeName || 'Resume.pdf',
-                path: settings.resumePath
+                content: settings.resumeData
               }
             ];
           }

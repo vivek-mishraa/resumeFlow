@@ -20,7 +20,7 @@ export default async function QuickSendPage() {
         </p>
       </div>
 
-      {!settings?.resumePath ? (
+      {!settings?.resumeName ? (
         <div className="p-4 bg-yellow-50 text-yellow-800 rounded-lg border border-yellow-200 max-w-2xl mx-auto w-full">
           <p className="font-semibold">No resume attached!</p>
           <p className="text-sm">Please go to Settings and attach your PDF resume first.</p>

@@ -91,11 +91,11 @@ export async function POST(req: Request) {
       text: body,
     }
 
-    if (settings.resumePath && fs.existsSync(settings.resumePath)) {
+    if (settings.resumeData) {
       mailOptions.attachments = [
         {
           filename: settings.resumeName || "Resume.pdf",
-          path: settings.resumePath
+          content: settings.resumeData
         }
       ]
     }
@@ -157,59 +157,8 @@ export async function POST(req: Request) {
       }
     })
 
-    // Update Excel File
-    try {
-      const filename = `${session.user.id}-data.xlsx`
-      const filepath = path.join(process.cwd(), "uploads", filename)
-      
-      if (fs.existsSync(filepath)) {
-        const workbook = new ExcelJS.Workbook()
-        await workbook.xlsx.readFile(filepath)
-        const worksheet = workbook.worksheets[0]
-        
-        let headers: any = {}
-        const headerRow = worksheet.getRow(1)
-        headerRow.eachCell((cell, colNum) => {
-          if (cell.value) headers[cell.value.toString().trim().toLowerCase()] = colNum
-        })
-        
-        // Find row to update
-        let targetRowIndex = -1
-        worksheet.eachRow((row, rowNumber) => {
-          if (rowNumber === 1) return
-          const emailCol = headers["email address"] || headers["email"]
-          if (emailCol && row.getCell(emailCol).value?.toString() === application.emailAddress) {
-            targetRowIndex = rowNumber
-          }
-        })
-        
-        if (targetRowIndex !== -1) {
-          const row = worksheet.getRow(targetRowIndex)
-          
-          const updateCell = (colName: string, val: string | Date | number | null) => {
-            let colNum = headers[colName.toLowerCase()]
-            if (!colNum) {
-              colNum = headerRow.cellCount + 1
-              headerRow.getCell(colNum).value = colName
-              headers[colName.toLowerCase()] = colNum
-            }
-            if (val) row.getCell(colNum).value = val
-          }
-          
-          updateCell("Status", newStatus)
-          if (newStatus === "Sent") {
-            updateCell("Sent Date", new Date())
-          }
-          updateCell("Attempts", application.attempts + 1)
-          if (errorMessage) updateCell("Error Message", errorMessage)
-          if (sendResult?.id) updateCell("Message ID", sendResult.id)
-          
-          await workbook.xlsx.writeFile(filepath)
-        }
-      }
-    } catch (excelError) {
-      console.error("Failed to update Excel:", excelError)
-    }
+    // In Serverless mode, we don't update local Excel files. 
+    // The user will rely on the web Dashboard to see status.
 
     if (errorMessage) {
       return NextResponse.json({ status: "failed", application, error: errorMessage })

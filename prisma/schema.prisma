@@ -73,6 +73,7 @@ model Settings {
   theme            String @default("system")
   resumePath       String? 
   resumeName       String?
+  resumeData       Bytes?
   lastSentRow      Int    @default(1)
   
   user             User   @relation(fields: [userId], references: [id], onDelete: Cascade)

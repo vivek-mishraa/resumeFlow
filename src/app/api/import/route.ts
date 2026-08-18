@@ -20,14 +20,8 @@ export async function POST(req: Request) {
     const bytes = await file.arrayBuffer()
     const buffer = Buffer.from(bytes)
 
-    const uploadsDir = path.join(process.cwd(), "uploads")
-    try {
-      await mkdir(uploadsDir, { recursive: true })
-    } catch (e) {}
-
-    const filename = `${user!.id}-data.xlsx`
-    const filepath = path.join(uploadsDir, filename)
-    await writeFile(filepath, buffer)
+    // In Serverless (Vercel), we don't save the Excel file to disk.
+    // All data gets parsed and saved directly into the PostgreSQL Database.
 
     const workbook = new ExcelJS.Workbook()
     await workbook.xlsx.load(buffer)
