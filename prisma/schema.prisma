@@ -1,0 +1,241 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Account {
+  id                 String  @id @default(cuid())
+  userId             String
+  type               String
+  provider           String
+  providerAccountId  String
+  refresh_token      String?
+  access_token       String?
+  expires_at         Int?
+  token_type         String?
+  scope              String?
+  id_token           String?
+  session_state      String?
+  refresh_token_expires_in Int?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  accounts      Account[]
+  sessions      Session[]
+  settings      Settings?
+  applications  Application[]
+  logs          Log[]
+  campaigns     Campaign[]
+  contacts      Contact[]
+  templates     Template[]
+  resumes       Resume[]
+  scheduledJobs ScheduledJob[]
+  activityLogs  ActivityLog[]
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Settings {
+  id               String @id @default(cuid())
+  userId           String @unique
+  emailSubject     String @default("Application - {company}")
+  emailBody        String @default("Hello,\n\nPlease find my resume attached.\n\nRegards")
+  delaySeconds     Int    @default(5)
+  dailyLimit       Int    @default(50)
+  theme            String @default("system")
+  resumePath       String? 
+  resumeName       String?
+  lastSentRow      Int    @default(1)
+  
+  user             User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Campaign {
+  id              String   @id @default(cuid())
+  userId          String
+  name            String
+  description     String?
+  status          String   @default("Active")
+  defaultTemplateId String?
+  defaultResumeId   String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  applications    Application[]
+}
+
+model Contact {
+  id              String   @id @default(cuid())
+  userId          String
+  companyName     String
+  email           String
+  contactName     String?
+  jobTitle        String?
+  location        String?
+  metadata        String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  applications    Application[]
+
+  @@unique([userId, companyName, email])
+}
+
+model Template {
+  id              String   @id @default(cuid())
+  userId          String
+  name            String
+  subject         String
+  body            String
+  type            String   @default("INITIAL_EMAIL")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Resume {
+  id              String   @id @default(cuid())
+  userId          String
+  name            String
+  fileName        String
+  storagePath     String
+  mimeType        String
+  fileSize        Int
+  isDefault       Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Application {
+  id              String   @id @default(cuid())
+  userId          String
+  campaignId      String?
+  contactId       String?
+  
+  // Snapshot data in case contact is deleted/changed
+  companyName     String
+  emailAddress    String
+  website         String?
+  linkedinUrl     String?
+  location        String?
+  recipientName   String?
+  jobTitle        String?
+  
+  templateId      String?
+  resumeId        String?
+  
+  status          String   @default("Pending") // Pending, Scheduled, Queued, Sent, Failed, Replied, Bounced
+  sentDate        DateTime?
+  scheduledAt     DateTime?
+  repliedAt       DateTime?
+  lastFollowUpAt  DateTime?
+  nextFollowUpAt  DateTime?
+  
+  attempts        Int      @default(0)
+  errorMessage    String?
+  messageId       String?
+  threadId        String?
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  campaign        Campaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  contact         Contact?  @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  scheduledJobs   ScheduledJob[]
+  emailEvents     EmailEvent[]
+
+  @@index([userId, status])
+  @@index([userId, createdAt])
+  @@index([userId, scheduledAt])
+  @@index([userId, emailAddress])
+  @@index([threadId])
+  @@index([messageId])
+}
+
+model ScheduledJob {
+  id              String   @id @default(cuid())
+  userId          String
+  applicationId   String
+  type            String   // INITIAL_EMAIL, FOLLOW_UP, REPLY_SCAN
+  scheduledAt     DateTime
+  timezone        String   @default("UTC")
+  status          String   @default("PENDING") // PENDING, PROCESSING, COMPLETED, FAILED
+  attempts        Int      @default(0)
+  maxAttempts     Int      @default(3)
+  executedAt      DateTime?
+  errorMessage    String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  application     Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+}
+
+model EmailEvent {
+  id              String   @id @default(cuid())
+  applicationId   String
+  status          String   // QUEUED, SENT, FAILED, BOUNCED, REPLIED, FOLLOW_UP_SENT
+  messageId       String?
+  metadata        String?
+  createdAt       DateTime @default(now())
+  
+  application     Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+}
+
+model ActivityLog {
+  id              String   @id @default(cuid())
+  userId          String
+  action          String   // IMPORT_STARTED, APPLICATION_CREATED, EMAIL_SENT, etc
+  metadata        String?
+  createdAt       DateTime @default(now())
+  
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Log {
+  id           String   @id @default(cuid())
+  userId       String
+  company      String
+  email        String
+  status       String
+  attempts     Int      @default(0)
+  error        String?
+  messageId    String?
+  
+  createdAt    DateTime @default(now())
+  
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
