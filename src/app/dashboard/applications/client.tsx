@@ -72,7 +72,11 @@ export function ApplicationsClient({ applications }: { applications: any[] }) {
       const res = await fetch("/api/queue/start", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mode, scheduledAt: selectedTime, applicationIds }),
+        body: JSON.stringify({ 
+          mode, 
+          scheduledAt: selectedTime ? new Date(selectedTime).toISOString() : undefined, 
+          applicationIds 
+        }),
       })
       if (res.ok) {
         setIsModalOpen(false)
