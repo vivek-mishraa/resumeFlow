@@ -11,6 +11,8 @@ export const metadata: Metadata = {
   description: "AI-powered Job Application Automation Platform",
 };
 
+import NextTopLoader from 'nextjs-toploader';
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -19,6 +21,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={inter.className}>
+        <NextTopLoader color="#3b82f6" showSpinner={false} height={3} />
         <Providers>{children}</Providers>
         <Toaster />
       </body>
