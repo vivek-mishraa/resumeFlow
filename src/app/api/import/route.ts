@@ -76,13 +76,18 @@ export async function POST(req: Request) {
     })
 
     if (applications.length > 0) {
-      // Reverse the array so the top rows of the Excel sheet are inserted LAST.
-      // This ensures they get the newest `createdAt` timestamp and appear at the TOP 
-      // of the UI when the table sorts by `createdAt: 'desc'`.
-      applications.reverse()
+      const now = Date.now();
+      
+      // The UI sorts by `createdAt: 'desc'`. We want the top row of the Excel sheet (index 0) 
+      // to appear at the TOP of the UI. Therefore, index 0 needs the newest timestamp.
+      // We explicitly assign createdAt, subtracting 1ms for each subsequent row.
+      const applicationsWithTime = applications.map((app, index) => ({
+        ...app,
+        createdAt: new Date(now - index)
+      }));
 
       await prisma.application.createMany({
-        data: applications
+        data: applicationsWithTime
       })
     }
 
