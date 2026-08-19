@@ -10,6 +10,8 @@ export function ApplicationsClient({ applications }: { applications: any[] }) {
   const [selectedTime, setSelectedTime] = useState("")
   const [startRow, setStartRow] = useState<string>("")
   const [endRow, setEndRow] = useState<string>("")
+  const [isScheduling, setIsScheduling] = useState(false)
+  const [actionLoadingId, setActionLoadingId] = useState<string | null>(null)
   const router = useRouter()
 
   // Auto-refresh the page every 3 seconds if there are active tasks in the queue
@@ -68,6 +70,7 @@ export function ApplicationsClient({ applications }: { applications: any[] }) {
       applicationIds = selectedApps.map(a => a.id);
     }
 
+    setIsScheduling(true)
     try {
       const res = await fetch("/api/queue/start", {
         method: "POST",
@@ -86,6 +89,8 @@ export function ApplicationsClient({ applications }: { applications: any[] }) {
       }
     } catch (err) {
       alert("Error starting queue")
+    } finally {
+      setIsScheduling(false)
     }
   }
 
@@ -179,20 +184,26 @@ export function ApplicationsClient({ applications }: { applications: any[] }) {
                   <td className="px-6 py-4 text-right">
                     <button 
                       onClick={async () => {
+                        setActionLoadingId(`send-${app.id}`)
                         try {
                           const { sendNow } = await import('@/app/actions/applications')
                           await sendNow(app.id)
                           window.location.reload()
                         } catch(e) {
                           alert("Failed to send")
+                        } finally {
+                          setActionLoadingId(null)
                         }
                       }}
-                      className="text-xs px-3 py-1.5 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 mr-2"
+                      disabled={actionLoadingId !== null}
+                      className="text-xs px-3 py-1.5 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 mr-2 disabled:opacity-50 inline-flex items-center"
                     >
+                      {actionLoadingId === `send-${app.id}` && <Loader2 className="h-3 w-3 animate-spin mr-1" />}
                       Send Now
                     </button>
                     <button 
                       onClick={async () => {
+                        setActionLoadingId(`follow-${app.id}`)
                         try {
                           const { sendFollowUpNow } = await import('@/app/actions/applications')
                           await sendFollowUpNow(app.id)
@@ -200,11 +211,14 @@ export function ApplicationsClient({ applications }: { applications: any[] }) {
                           window.location.reload()
                         } catch(e: any) {
                           alert(e.message || "Failed to send follow-up")
+                        } finally {
+                          setActionLoadingId(null)
                         }
                       }}
-                      disabled={app.status !== 'Sent' && app.status !== 'Replied'}
-                      className="text-xs px-3 py-1.5 bg-secondary text-secondary-foreground rounded-md hover:bg-secondary/80 disabled:opacity-50 disabled:cursor-not-allowed mr-2"
+                      disabled={(app.status !== 'Sent' && app.status !== 'Replied') || actionLoadingId !== null}
+                      className="text-xs px-3 py-1.5 bg-secondary text-secondary-foreground rounded-md hover:bg-secondary/80 disabled:opacity-50 disabled:cursor-not-allowed mr-2 inline-flex items-center"
                     >
+                      {actionLoadingId === `follow-${app.id}` && <Loader2 className="h-3 w-3 animate-spin mr-1" />}
                       Follow-up
                     </button>
                   </td>
@@ -251,10 +265,11 @@ export function ApplicationsClient({ applications }: { applications: any[] }) {
             <div className="space-y-4 mb-6">
               <button 
                 onClick={() => handleStartQueue('instant')}
-                className="w-full flex items-center gap-3 p-4 border dark:border-zinc-800 rounded-md hover:border-primary transition-colors text-left"
+                disabled={isScheduling}
+                className="w-full flex items-center gap-3 p-4 border dark:border-zinc-800 rounded-md hover:border-primary transition-colors text-left disabled:opacity-50"
               >
                 <div className="p-2 bg-primary/10 text-primary rounded-full">
-                  <Play className="h-5 w-5" />
+                  {isScheduling ? <Loader2 className="h-5 w-5 animate-spin" /> : <Play className="h-5 w-5" />}
                 </div>
                 <div>
                   <h3 className="font-medium">Instant Start</h3>
@@ -282,8 +297,10 @@ export function ApplicationsClient({ applications }: { applications: any[] }) {
                   />
                   <button 
                     onClick={() => handleStartQueue('scheduled')}
-                    className="px-3 py-2 bg-primary text-primary-foreground rounded-md text-sm whitespace-nowrap hover:bg-primary/90"
+                    disabled={isScheduling}
+                    className="px-3 py-2 bg-primary text-primary-foreground rounded-md text-sm whitespace-nowrap hover:bg-primary/90 disabled:opacity-50 flex items-center"
                   >
+                    {isScheduling && <Loader2 className="h-4 w-4 animate-spin mr-1" />}
                     Schedule
                   </button>
                 </div>
