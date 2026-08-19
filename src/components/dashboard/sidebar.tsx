@@ -17,8 +17,8 @@ export function Sidebar() {
   const pathname = usePathname()
 
   return (
-    <div className="flex w-64 flex-col border-r dark:border-zinc-800 bg-white dark:bg-zinc-950">
-      <div className="flex h-16 items-center px-6 py-4 border-b dark:border-zinc-800">
+    <div className="flex w-64 flex-col border-r border-slate-200/60 dark:border-white/10 bg-white/50 dark:bg-[#0A0A0A] backdrop-blur-xl">
+      <div className="flex h-16 items-center px-6 py-4 border-b border-slate-200/60 dark:border-white/10">
         <Send className="h-6 w-6 text-primary mr-3" />
         <span className="text-lg font-bold">ResumeFlow</span>
       </div>
