@@ -96,14 +96,14 @@ export function ApplicationsClient({ applications }: { applications: any[] }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Applications</h1>
           <p className="text-muted-foreground mt-2">Manage your outreach queue and import contacts.</p>
         </div>
         
-        <div className="flex items-center gap-3">
-          <div className="relative">
+        <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
+          <div className="relative flex-1 md:flex-none">
             <input
               type="file"
               accept=".xlsx,.csv"
@@ -113,7 +113,7 @@ export function ApplicationsClient({ applications }: { applications: any[] }) {
             />
             <button
               disabled={isUploading}
-              className="flex items-center gap-2 px-4 py-2 bg-secondary text-secondary-foreground rounded-md shadow hover:bg-secondary/90 disabled:opacity-50"
+              className="flex w-full items-center justify-center gap-2 px-4 py-2 bg-secondary text-secondary-foreground rounded-md shadow hover:bg-secondary/90 disabled:opacity-50"
             >
               {isUploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
               Import
@@ -132,14 +132,14 @@ export function ApplicationsClient({ applications }: { applications: any[] }) {
                 }
               }
             }}
-            className="flex items-center gap-2 px-4 py-2 bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 rounded-md shadow hover:bg-red-200 dark:hover:bg-red-900/50"
+            className="flex flex-1 md:flex-none items-center justify-center gap-2 px-4 py-2 bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 rounded-md shadow hover:bg-red-200 dark:hover:bg-red-900/50"
           >
             Clear List
           </button>
           
           <button
             onClick={() => setIsModalOpen(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-md shadow hover:bg-primary/90"
+            className="flex w-full md:w-auto items-center justify-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-md shadow hover:bg-primary/90"
           >
             <Play className="h-4 w-4" />
             Start Queue
@@ -147,8 +147,8 @@ export function ApplicationsClient({ applications }: { applications: any[] }) {
         </div>
       </div>
 
-      <div className="border dark:border-zinc-800 rounded-md bg-white dark:bg-zinc-900 overflow-hidden">
-        <table className="w-full text-sm text-left">
+      <div className="border dark:border-zinc-800 rounded-md bg-white dark:bg-zinc-900 overflow-x-auto">
+        <table className="w-full text-sm text-left min-w-[800px]">
           <thead className="bg-muted/50 text-muted-foreground">
             <tr>
               <th className="px-6 py-3 font-medium">Company</th>

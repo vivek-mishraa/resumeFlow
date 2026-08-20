@@ -67,9 +67,9 @@ export function TemplatesClient({ templates, settings }: { templates: any[], set
           <h2 className="text-lg font-semibold">Resume Attachment</h2>
           <p className="text-sm text-muted-foreground">Upload the PDF resume to be attached to your outreach emails.</p>
         </div>
-        <div className="p-6 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-primary/10 text-primary rounded-md">
+        <div className="p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div className="flex items-center gap-3 w-full md:w-auto">
+            <div className="p-2 bg-primary/10 text-primary rounded-md shrink-0">
               <FileText className="h-6 w-6" />
             </div>
             <div>

@@ -89,7 +89,7 @@ export function QuickSendForm() {
             <p className="text-xs text-muted-foreground">Will replace {'{company}'} in your template</p>
           </div>
           
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="website">Website (Optional)</Label>
               <Input 
