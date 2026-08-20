@@ -26,8 +26,8 @@ export default async function LogsPage() {
         </div>
       </div>
 
-      <div className="border dark:border-zinc-800 rounded-md bg-white dark:bg-zinc-900 overflow-hidden">
-        <table className="w-full text-sm text-left">
+      <div className="border dark:border-zinc-800 rounded-md bg-white dark:bg-zinc-900 overflow-x-auto">
+        <table className="w-full text-sm text-left min-w-[600px]">
           <thead className="bg-muted/50 text-muted-foreground">
             <tr>
               <th className="px-6 py-3 font-medium">Timestamp</th>

@@ -55,8 +55,8 @@ export function Sidebar() {
                     : 'text-muted-foreground hover:bg-muted hover:text-foreground dark:hover:bg-zinc-800'
                   }`}
               >
-                <item.icon className="h-5 w-5 md:h-4 md:w-4 mb-0.5 md:mb-0" />
-                <span className="md:inline">{item.name}</span>
+                <item.icon className="h-5 w-5 md:h-4 md:w-4 mb-1 md:mb-0 shrink-0" />
+                <span className="text-[10px] md:text-sm whitespace-nowrap leading-none md:leading-normal md:inline">{item.name}</span>
               </Link>
             )
           })}
